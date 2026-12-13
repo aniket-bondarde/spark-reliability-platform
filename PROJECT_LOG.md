@@ -66,3 +66,12 @@ duration_sec, flagged_accounts, error_message, top_account_share, input_mb
 - Docker runs inside Ubuntu, not Docker Desktop.
 - AWS launched an open-weight model, Amazon Ergo (Dec 2026). Optional later
   idea: an AI feature that explains failed Spark runs in plain English.
+
+## Update: second experiment complete
+- 54 runs in job_runs (9 datasets x 2 windows x 3 memory sizes), 54 unique combos.
+- Added datasets: tx_2m_skew12 (top share 0.208), tx_2m_skew135 (0.299),
+  tx_3m_skew12 (0.208, 3M rows).
+- Laptop switched off once during the run; runner resumed. Checking for
+  damaged runs (duration > 150 s or FAILED) before modelling.
+- Next: build feature table, train duration regressor and SLA-breach
+  classifier, evaluate with MAE and a held-out skew level.
