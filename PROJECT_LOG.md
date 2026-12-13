@@ -1,0 +1,62 @@
+# Project log: Spark Reliability Platform
+
+## Goal
+Record every Spark job run (data size, skew, memory, pass/fail), learn from
+the history which settings cause failures, then predict failures and
+recommend memory settings before a job runs. Synthetic data only.
+
+## Environment (Windows 11, Latitude 7400, i7-8665U, 8 GB RAM)
+- WSL2 Ubuntu 24.04, memory capped at 4 GB in C:\Users\<me>\.wslconfig
+- Docker Engine installed INSIDE Ubuntu (Docker Desktop is not used)
+- Java 17, Python 3.12 venv at .venv, PySpark 4.1.x, Spark in local[2] mode
+- PostgreSQL 17 in Docker (container pg, volume pgdata, 512 MB limit)
+- Repo: github.com/aniket-bondarde/spark-reliability-platform
+- DB user: postgres, DB: reliability (password in .env, never committed)
+
+## Start of every session
+  sudo service docker start
+  cd ~/spark-reliability-platform
+  source .venv/bin/activate
+  docker compose up -d
+  docker ps
+
+## End of every session
+  docker compose down      (NEVER add -v, it deletes the data)
+  then in PowerShell: wsl --shutdown
+
+## Files
+- src/generate_data.py   fake transactions (--rows --skew --out)
+- src/aml_job.py         Spark job: per-account totals, flags suspicious
+                         accounts, logs the run to PostgreSQL
+                         (--input --memory --output)
+- src/db.py              writes one row into job_runs
+- src/run_experiments.py runs 6 datasets x 4 memory sizes = 24 runs
+- data/ and output/ are not in Git
+
+## Datasets in data/
+tx_1m_skew0, tx_2m_skew0, tx_4m_skew0, tx_2m_skew1, tx_2m_skew15, tx_4m_skew1
+
+## Table job_runs
+run_id, job_name, started_at, input_rows, executor_memory_mb, status,
+duration_sec, flagged_accounts, error_message, top_account_share, input_mb
+
+## Status
+- DONE: setup, GitHub, PostgreSQL, data generator, Spark job, run logging
+- DONE: first 24 experiments. Result: ALL SUCCESS (job too light)
+- DONE (Step R): skew and size columns exist, code records them.
+  Test: tx_2m_skew15 at 1g passes in about 15 s, top_share 38.58 percent
+- Old runs in job_runs have no skew data and must be deleted
+
+## Next steps
+- Step S: delete old runs, make the job heavier (self-join) so failures happen
+- Step T: re-run the experiments, read the results with SQL
+- Then: features, failure classifier, memory regressor
+- Then: FastAPI recommender, Grafana, Airflow, Kafka, Iceberg, dbt,
+  Kubernetes (k3d), AWS + Terraform, CI/CD, README with results
+- Pin pandas below 3 (PySpark warns it does not fully support pandas 3)
+
+## Progress: about 22 percent
+
+## Rules
+- Synthetic data only. Never real bank or employer data.
+- Do not run Spark and heavy apps together (8 GB RAM).
