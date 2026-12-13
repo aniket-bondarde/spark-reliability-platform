@@ -84,3 +84,16 @@ duration_sec, flagged_accounts, error_message, top_account_share, input_mb
 - Forest beat baseline on 8 of 9 datasets; linear beat forest on 3.
 - Limits: ~18 distinct setups, one laptop, local mode, synthetic data.
 - Next: choose SLA threshold, train breach classifier, save model, build API.
+
+## Update: SLA classifier (src/train_sla.py)
+- Threshold 60 s (assumed batch-window limit): 21 breaches, 33 on time.
+- Leave-one-dataset-out: never-alarm baseline recall 0.00;
+  classifier caught 18, missed 3, 3 false alarms (recall 0.86, precision 0.86);
+  regressor alarm caught 18, missed 3, 1 false alarm (recall 0.86, precision 0.95).
+- Errors cluster in the two skew-0.208 datasets near the threshold.
+- Caveat: all breaches come from 4 datasets; scores are rough.
+- Chosen for the API: regressor alarm. Final script: src/train_final.py
+  (features: input_rows, top_account_share, window_days, max_acct_rows;
+  saves models/duration_model.joblib and models/model_meta.json).
+- Next: FastAPI service that returns predicted seconds + breach flag,
+  with a warning outside the training range.
