@@ -75,3 +75,12 @@ duration_sec, flagged_accounts, error_message, top_account_share, input_mb
   damaged runs (duration > 150 s or FAILED) before modelling.
 - Next: build feature table, train duration regressor and SLA-breach
   classifier, evaluate with MAE and a held-out skew level.
+
+## Update: first model results (src/train_duration.py)
+- Duration regressor, leave-one-dataset-out CV on 54 runs (9 datasets):
+  baseline MAE 30.3 s, linear 14.3 s, random forest 10.5 s.
+- Forest importance: max_acct_rows 0.71, top_account_share 0.16,
+  window_days 0.10, executor_memory_mb 0.02 (memory has almost no effect).
+- Forest beat baseline on 8 of 9 datasets; linear beat forest on 3.
+- Limits: ~18 distinct setups, one laptop, local mode, synthetic data.
+- Next: choose SLA threshold, train breach classifier, save model, build API.
