@@ -21,6 +21,9 @@ DATASETS = [
     "tx_2m_skew1.parquet",
     "tx_2m_skew15.parquet",
     "tx_4m_skew1.parquet",
+    "tx_2m_skew12.parquet",
+    "tx_2m_skew135.parquet",
+    "tx_3m_skew12.parquet",
 ]
 WINDOWS = [1, 2]
 MEMORIES = ["512m", "1g", "2g"]
