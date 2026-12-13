@@ -60,3 +60,9 @@ duration_sec, flagged_accounts, error_message, top_account_share, input_mb
 ## Rules
 - Synthetic data only. Never real bank or employer data.
 - Do not run Spark and heavy apps together (8 GB RAM).
+## Notes for the assistant
+- User is a beginner-friendly learner: one step at a time, simple words.
+- Long pastes into the terminal sometimes get cut. For big files, use VS Code.
+- Docker runs inside Ubuntu, not Docker Desktop.
+- AWS launched an open-weight model, Amazon Ergo (Dec 2026). Optional later
+  idea: an AI feature that explains failed Spark runs in plain English.
